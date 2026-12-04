@@ -351,8 +351,8 @@ format = "f16"
 `loading` provide artifact fallback hints; deployment choices belong in
 `myelin.toml` so they can be varied without recompilation.
 
-Supported dtype spellings are `f32`, `f16`, `bf16`, `c64`, `c128`, `i32`,
-`i16`, `i8`, `i4`, `u64`, `u32`, `u8`, and `u4`. `c64` means `complex<f32>`;
+Supported dtype spellings are `f32`, `f64`, `f16`, `bf16`, `c64`, `c128`,
+`bool`, `i32`, `i16`, `i8`, `i4`, `u64`, `u32`, `u8`, and `u4`. `c64` means `complex<f32>`;
 `c128` means `complex<f64>`. Operation and precision support is determined by
 the selected IREE target backend.
 

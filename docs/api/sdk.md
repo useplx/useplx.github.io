@@ -75,10 +75,10 @@ properties of `Weight` itself.
 
 `Mln::DType` currently defines:
 
-`Float32` · `Float16` · `BFloat16` · `Complex64` · `Complex128` · `Int32` ·
-`Int16` · `Int8` · `Int4` · `UInt64` · `UInt32` · `UInt8` · `UInt4`
+`Float32` · `Float64` · `Float16` · `BFloat16` · `Complex64` · `Complex128` ·
+`Boolean` · `Int32` · `Int16` · `Int8` · `Int4` · `UInt64` · `UInt32` · `UInt8` · `UInt4`
 
-The manifest spellings include `f32`, `f16`, `bf16`, `c64`, `c128`, `i32`,
+The manifest spellings include `f32`, `f64`, `f16`, `bf16`, `c64`, `c128`, `bool`, `i32`,
 `i16`, `i8`, `i4`, `u64`, `u32`, `u8`, and `u4`. `c64` maps to
 `complex<f32>` and `c128` to `complex<f64>` in the compiler. Support for
 individual complex operations and precisions depends on the selected IREE
@@ -89,6 +89,26 @@ continues to match the c128 runtime ABI. c128 tensor fill patterns are still
 unsupported by IREE Stream in the pinned revision and can hit an upstream
 compiler assertion; avoid c128 constants/fills in compiled graphs. PLeX does
 not patch IREE.
+
+The SDK exposes complex construction and projection (`Complex`, `Real`,
+`Imag`), magnitude, FFT variants, arithmetic and analytic unary operations,
+comparisons, reductions, indexing, shape transforms, convolution, and control
+flow. The compiler tests exercise c64/c128 arithmetic and control flow, complex
+FFT, structural operations, and c64 linear algebra. Cholesky and triangular
+solve are lowered by SYNaPSe because the pinned IREE legalizer does not accept
+the corresponding StableHLO operations; these lowerings currently require
+statically shaped rank-2 floating-point matrices. Although StableHLO allows
+arbitrary FFT lengths, the pinned IREE FFT lowering currently accepts only
+power-of-two lengths, so SYNaPSe reports this limitation before compilation.
+The pinned lowering also emits invalid mixed f32/f64 arithmetic for f64/c128
+FFT graphs; those are rejected by IREE and are not counted as supported.
+Ordered comparisons,
+`Atan2`, and ordered reductions are real-only; equality/inequality and additive
+or multiplicative reductions support complex values. Complex `Rng` is built
+from two real draws. `RngBitGenerator` follows StableHLO's integer or floating
+output rules and does not produce complex values directly. `While` supports a
+dynamic scalar condition and one tensor state; the existing `Loop` remains the
+fixed-iteration convenience operation.
 
 ## Operations
 
