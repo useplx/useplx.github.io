@@ -83,9 +83,12 @@ The manifest spellings include `f32`, `f16`, `bf16`, `c64`, `c128`, `i32`,
 `complex<f32>` and `c128` to `complex<f64>` in the compiler. Support for
 individual complex operations and precisions depends on the selected IREE
 target backend. In the pinned IREE revision, c64 and c128 arithmetic compile
-for LLVM CPU and Vulkan/SPIR-V. c128 tensor fill patterns are unsupported by
-IREE Stream in the pinned revision and can hit an upstream compiler assertion;
-avoid c128 constants/fills in compiled graphs. PLeX does not patch IREE.
+for LLVM CPU and Vulkan/SPIR-V. When a graph contains `complex<f64>`, SYNaPSe
+turns off IREE's default f64-to-f32 input demotion so the compiled signature
+continues to match the c128 runtime ABI. c128 tensor fill patterns are still
+unsupported by IREE Stream in the pinned revision and can hit an upstream
+compiler assertion; avoid c128 constants/fills in compiled graphs. PLeX does
+not patch IREE.
 
 ## Operations
 
