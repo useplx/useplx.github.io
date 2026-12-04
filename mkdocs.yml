@@ -88,6 +88,7 @@ nav:
   - Packages:
       - Overview: packages/index.md
       - Quantizations: packages/quantizations.md
+      - Compatibilities: packages/compatibilities.md
       - RAG: packages/rag.md
       - Qwen3.5-2B: packages/qwen3.5.md
       - Yolo26: packages/yolo26.md

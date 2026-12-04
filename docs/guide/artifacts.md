@@ -62,10 +62,11 @@ The project can provide one checkpoint path or multiple paths through
 checkpoint invalidates the relevant packaging work.
 
 The Compiler decides the output parameter representation from codec policies
-and writes the parameter archive included in the final `.mln`. Each parameter
-record also carries its host-residency policy. For a volatile weight, MyeLiN
-keeps the mapping valid for IREE but asks the operating system to discard clean
-backing pages after an invocation. A later CPU access can fault them back;
+and writes the parameter archive included in the final `.mln`. Older parameter
+records can carry a host-residency fallback, but `myelin.toml` can override it
+per deployment without rebuilding. For a streamed weight, MyeLiN keeps the
+mapping valid for IREE but asks the operating system to discard clean backing
+pages after an invocation. A later CPU access can fault them back;
 device-resident storage is unaffected.
 
 ## Inspect package metadata
@@ -77,7 +78,9 @@ without opening a runtime device. Application execution should still use
 ## Runtime compatibility
 
 The package format carries a version and explicit runtime, Native and Driver
-ABI requirements. Native/Driver artifacts also carry their build platform.
+ABI requirements. Native/Driver artifacts carry their build platform;
+`[target].platform` can also bind a portable artifact to a deployment target,
+such as `web-wasm32`.
 Unknown mandatory sections are rejected; unknown optional sections are kept
 available to metadata tooling and skipped by runtimes that do not implement
 them. This permits additive format evolution without guessing at semantics.

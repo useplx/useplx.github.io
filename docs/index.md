@@ -60,11 +60,12 @@ contracts and compatibility rules.
 
 ## Current support boundary
 
-The repository currently targets Linux. The bundled Compiler enables the IREE
-LLVM CPU target by default; CUDA and Vulkan targets and runtime drivers are
-optional build features. A deployment requires a compiler target and runtime
-driver for the same backend. See [Installation](guide/install.md) before
-building and [Devices](notes/devices.md) for backend selection details.
+The core build targets Linux. The bundled Compiler enables IREE LLVM CPU and
+Vulkan targets by default; CUDA, ROCm, and Metal targets are opt-in. Runtime
+drivers are selected independently at build time. A
+deployment needs a compiler target and runtime driver for the same backend. See
+[Installation](guide/install.md) and [Devices](notes/devices.md) for the
+backend matrix.
 
 PLeX is not an eager tensor framework and does not provide autograd, optimizers,
 or model training. It focuses on composing and deploying compiled workloads.

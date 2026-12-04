@@ -34,11 +34,11 @@ SYNaPSe's role.
 The project exposes installed CMake targets including
 `MyeLiN::sdk`, `MyeLiN::package`, and `MyeLiN::runtime`.
 
-The runtime always includes IREE `local-task` and `local-sync` HAL drivers. CUDA and
-Vulkan runtime drivers are opt-in with `MLN_ENABLE_CUDA` and
-`MLN_ENABLE_VULKAN`. Those runtime flags do not change the target backends built
-into the SYNaPSe Compiler; enable those separately with `SYN_ENABLE_CUDA` and
-`SYN_ENABLE_VULKAN`.
+The native runtime always includes IREE `local-task` and `local-sync` HAL
+drivers. CUDA, Vulkan, HIP, and Metal drivers are opt-in. The browser WebGPU
+host/runtime prototype is excluded from v1.0.0. Runtime driver flags do not
+change compiler target backends. SYNaPSe configures those independently through
+its `SYN_ENABLE_*` options.
 
 Building `MyeLiN::runtime` also requires the Wasmtime headers and library for
 packaged Orchestration modules represented as WebAssembly.

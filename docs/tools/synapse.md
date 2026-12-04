@@ -30,10 +30,12 @@ MyeLiN Runtime.
 
 ## Compiler boundary
 
-The bundled compiler links IREE compiler infrastructure and currently enables
-the LLVM CPU target backend. Graph packages are host plugins loaded through the
-compiler package ABI; orchestration and Native packages are built by their own language
-toolchains.
+The bundled Compiler links IREE compiler infrastructure and enables LLVM CPU
+and Vulkan/SPIR-V targets by default. CUDA, ROCm, and Metal targets are opt-in
+CMake features. WebGPU experiments are excluded from v1.0.0 and summarized in
+the Compatibilities work log. Graph packages are host plugins
+loaded through the Compiler package ABI; Orchestration and Native packages are
+built by their own language toolchains.
 
 An alternate compiler can be selected through `MLN_COMPILER_API` when it is ABI
 compatible.

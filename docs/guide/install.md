@@ -14,8 +14,9 @@ build artifacts and **MyeLiN** for the SDK and Runtime contracts and execution.
 - wasi-sdk when a project contains Orchestration packages written in C or C++;
 - the language toolchain used by any selected Rust, Zig, or Go build package.
 
-Both MyeLiN and SYNaPSe build against the IREE source pinned in their source
-trees. Initialize repository submodules before the first build.
+MyeLiN pins the IREE source as a submodule. SYNaPSe uses that same checkout
+through `MLN_ROOT`; initialize the MyeLiN submodule before building either
+project.
 
 !!! note "The compiler build is the large one"
     A SYNaPSe build with its Compiler enabled builds IREE's compiler stack and
@@ -37,8 +38,10 @@ Useful options:
 |---|---:|---|
 | `MLN_BUILD_RUNTIME` | `ON` | Builds `MyeLiN::runtime`. |
 | `MLN_BUILD_TESTS` | `ON` | Builds MyeLiN tests. |
-| `MLN_ENABLE_CUDA` | `OFF` | Adds the IREE CUDA HAL driver to the runtime build. |
-| `MLN_ENABLE_VULKAN` | `OFF` | Adds the IREE Vulkan HAL driver to the runtime build. |
+| `MLN_ENABLE_CUDA` | `OFF` | Adds the IREE CUDA HAL driver to the native runtime build. |
+| `MLN_ENABLE_VULKAN` | `OFF` | Adds the IREE Vulkan HAL driver to the native runtime build. |
+| `MLN_ENABLE_HIP` | `OFF` | Adds the IREE HIP HAL driver. |
+| `MLN_ENABLE_METAL` | `OFF` | Adds the IREE Metal HAL driver. |
 | `MLN_ENABLE_RUNTIME_BACKTRACES` | `ON` | Enables IREE runtime backtraces. |
 | `MLN_ENABLE_SANITIZERS` | `OFF` | Enables sanitizer instrumentation for MyeLiN targets. |
 
@@ -61,9 +64,11 @@ machine has enough RAM and swap for the compiler build.
 its public headers and, when building the Compiler, the pinned IREE tree under
 MyeLiN may also be used.
 
-The default SYNaPSe Compiler configuration enables the IREE LLVM CPU target.
-Add `-DSYN_ENABLE_CUDA=ON` and/or `-DSYN_ENABLE_VULKAN=ON` when this Compiler
-must emit those targets. `MLN_COMPILER_API` may point `synps` at another
+The default SYNaPSe Compiler configuration enables the IREE LLVM CPU and
+Vulkan/SPIR-V targets. CUDA, ROCm, and Metal are opt-in:
+`SYN_ENABLE_CUDA`, `SYN_ENABLE_ROCM`, and `SYN_ENABLE_METAL`. WebGPU experiments
+are excluded from v1.0.0 and summarized in the Compatibilities work log.
+`MLN_COMPILER_API` may point `synps` at another
 ABI-compatible Compiler library when a different Compiler build is required.
 
 Confirm the CLI is available:
@@ -97,10 +102,11 @@ Add `--run` to execute them when the MyeLiN binding and runtime are available.
 
 ## Runtime drivers are not compiler targets
 
-SYNaPSe's `SYN_ENABLE_CUDA` and `SYN_ENABLE_VULKAN` options control **compiler
-targets**. MyeLiN's corresponding `MLN_ENABLE_CUDA` and `MLN_ENABLE_VULKAN`
-options control **runtime HAL drivers**. A complete non-CPU deployment needs
-both sides enabled; the package policy chooses which enabled target is emitted.
+SYNaPSe's `SYN_ENABLE_*` options control **compiler targets**. MyeLiN's
+`MLN_ENABLE_*` options control **native runtime HAL drivers**; the browser host
+uses the separate `MLN_BUILD_WEB_HOST` option. A complete deployment needs a
+matching compiler target and runtime path. The package policy selects the
+target emitted in the artifact.
 
 ## Next
 

@@ -37,7 +37,7 @@ class Graph final : public Mln::Sdk::Module {
         Graph() { name = "model"; }
 
         std::vector<Mln::Sdk::Tensor>
-        graph(std::span<const Mln::Sdk::Tensor> inputs) override {
+        forward(std::span<const Mln::Sdk::Tensor> inputs) override {
             // Build and return the graph outputs.
             return {inputs.at(0)};
         }
@@ -58,10 +58,11 @@ toolchain = "cpp"
 sources = ["src/entrypoint.cpp", "src/orchestration.cpp"]
 ```
 
-Use `ENTRYPOINT(Type)` to mark the application entrypoint. In an orchestration
-build it emits the Wasm adapter; in a native build it registers the equivalent
-native adapter. A graph-only package needs no artificial orchestration: its
-compiled graph entrypoint is indexed directly in the artifact.
+Include `<mln/sdk/entrypoint.hpp>` and use `ENTRYPOINT(Type)` to mark the
+application entrypoint. In an orchestration build it emits the Wasm adapter; in
+a native build it registers the equivalent native adapter. A graph-only package
+needs no artificial orchestration: its compiled graph entrypoint is indexed
+directly in the artifact.
 
 ## Publish a Native provider
 
@@ -73,8 +74,7 @@ libraries = ["example"]
 ```
 
 Native providers use the typed `PUBLISH(module, name, return_type, args...)`
-and, when manual ABI access is required, `PUBLISH_RAW(module, name)` from
-`<mln/sdk/native.hpp>`. A provider `.so` exposes one `mln_native_module()`
+macro from `<mln/sdk/native.hpp>`. A provider `.so` exposes one `mln_native_module()`
 registration with the symbols registered by its translation units. These native
 macros are distinct from the graph-package `PUBLISH(symbol, object)` above.
 

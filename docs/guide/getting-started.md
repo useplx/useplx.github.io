@@ -35,7 +35,7 @@ class Identity final : public Mln::Sdk::Module {
         Identity() { name = "model"; }
 
         std::vector<Mln::Sdk::Tensor>
-        graph(std::span<const Mln::Sdk::Tensor> inputs) override {
+        forward(std::span<const Mln::Sdk::Tensor> inputs) override {
             return {inputs[0]};
         }
 

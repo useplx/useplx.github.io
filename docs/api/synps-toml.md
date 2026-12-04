@@ -19,6 +19,20 @@ description = "Optional short description"
 `package.name` and `package.version` are required. `include_directories` may add
 package-level include paths.
 
+## `[target]`
+
+Declare a runtime platform when the artifact is intended for a specific
+deployment target, including portable artifacts whose orchestration is
+WebAssembly:
+
+```toml
+[target]
+platform = "web-wasm32"
+```
+
+The compiler writes this value to the artifact requirements. Browser loaders
+must reject artifacts that omit the platform or declare a different one.
+
 ## `[layout]`
 
 The default project directories are:
@@ -48,7 +62,7 @@ A dependency selects exactly one source form.
 
 ```toml
 [dependencies]
-local_codec = { path = "../Quantizations/F16" }
+local_codec = { path = "../../Quantizations/F16" }
 model = { git = "https://github.com/useplx/Qwen3.5.git", version = "v1.0.0" }
 ```
 
@@ -259,26 +273,38 @@ The compiler translates this intent to IREE Stream partitioning. Device
 placement remains controlled by backend policies, and Stream remains
 responsible for dependencies, transfers and resource lifetime.
 
-## Policy loading
+## Artifact loading defaults
 
-Loading policy is independent from dtype, codec and backend placement:
+Weight residency and read-ahead are execution choices, so new deployments
+should set them in `myelin.toml`, where they can change without rebuilding the
+artifact. The runtime accepts a default mode and per-parameter path policies;
+see [Runtime configuration](runtime.md).
+
+For backwards compatibility, build manifests may still provide a legacy
+loading default in the artifact:
 
 ```toml
 [policies."model.layers.*".loading]
 mode = "streamed"
+prefetch = true
 ```
 
 | Mode | Meaning |
 |---|---|
 | `resident` | Retain mapped parameter pages between invocations. |
 | `streamed` | Load through IREE IO Parameters and allow the mapped pages to be discarded after the owning graph scope completes. |
+| `cached` | Retain recently used mapped ranges until the runtime parameter-cache budget evicts them. |
 
-Both modes use IREE parameter providers and Stream parameter operations. The
-difference is host archive residency, not a separate transfer engine. The
-legacy `volatile` field inside a scheme remains readable for compatibility;
-an explicit loading policy takes precedence. `cached` and `prefetch` are not
-accepted yet because this pinned IREE revision does not provide generic LRU
-policy semantics, and PLeX does not create a parallel prefetch runtime.
+These fields are compatibility fallback metadata; they do not lock the runtime
+strategy. New deployment configuration belongs in `myelin.toml`. An explicit
+`runtime.parameter_mode` or matching `runtime.parameter_policies` rule in
+`myelin.toml` takes precedence, including for older artifacts. `prefetch` in
+this build-time section is the default hint when runtime
+`parameter_prefetch` is omitted. An explicit runtime value overrides it and
+controls the read-ahead depth. This policy affects mapped
+host-page residency only. IREE continues to own parameter loading and graph
+execution; MyeLiN provides the cache budget and OS paging hints that IREE's
+pinned provider does not provide generically.
 
 ## `[myelin]`
 
@@ -321,8 +347,9 @@ format = "f16"
 | `schemes` | Storage/codec schemes attached to the path. |
 
 `volatilized` has been removed. It previously acted as a misleading alias for
-`optimization_barrier` and never controlled memory residency. Weight residency
-belongs to each scheme through `volatile`.
+`optimization_barrier` and never controlled memory residency. `volatile` and
+`loading` provide artifact fallback hints; deployment choices belong in
+`myelin.toml` so they can be varied without recompilation.
 
 Supported dtype spellings are `f32`, `f16`, `i32`, `i16`, `i8`, `i4`, `u32`,
 `u8`, and `u4`.
@@ -345,12 +372,13 @@ volatile = true
 | `scope` | `constant` | Value class matched by the scheme. |
 | `lifetime` | `immutable` | Logical lifetime of the value. |
 | `update` | `none` | Allowed update mode. |
-| `volatile` | `false` | Discard clean host pages after invocation while preserving the package mapping. |
+| `volatile` | `false` | Artifact fallback: allow clean host pages to be discarded after invocation. Runtime policy can override it. |
 
 `volatile = true` does not evict device memory and does not make a weight
 mutable. On a host backend, a later access can fault discarded pages back from
 the package. The Runtime keeps the mapping valid because IREE parameter
-providers and VM bytecode retain non-owning views into it.
+providers and VM bytecode retain non-owning views into it. Runtime path policies
+can select a different residency for the same artifact.
 
 The current Compiler executes constant/immutable schemes. Invocation- and
 session-lifetime codec storage remains reserved by the shared contract and is

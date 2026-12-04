@@ -12,9 +12,17 @@ The package supplies:
 
 - a `graph` facet exporting the language decoder and 24-layer vision encoder;
 - an `orchestration` facet exporting `forward`;
-- a Native tokenizer provider;
-- a Native image provider for decode, resize, normalization, patches, position
-  interpolation, and visual RoPE.
+- Native-profile tokenizer and image providers for decode, resize,
+  normalization, patches, position interpolation, and visual RoPE.
+
+WebGPU work was explored against the same model sources, but no WebGPU
+configuration or browser package is included in v1.0.0. The current
+orchestration imports Native tokenizer and vision providers, and those
+providers have no validated browser implementation in this package. A
+WebGPU-enabled Compiler and browser host alone do not complete that integration.
+The separate PWA remains unpublished. See the
+[WebGPU work log](https://github.com/useplx/Compatibilities/tree/main/WebGPU)
+for the prototype and its remaining validation.
 
 The consuming root application remains responsible for:
 
@@ -27,6 +35,9 @@ The consuming root application remains responsible for:
 The decoder owns its configuration-dependent graph specializations. The root
 project configures the package once; it does not repeat physical graph paths or
 input shapes.
+
+The default `synps.toml` selects the CUDA native application profile and
+requires a Compiler built with CUDA support plus a matching Runtime driver.
 
 Select it through a dependency alias:
 
@@ -46,13 +57,16 @@ No application-specific C++ wrapper is required.
 
 ```toml
 [packages.qwen]
-context = 1024
-max_new_tokens = 224
+context = 2048
+max_new_tokens = 1024
 prefill_chunk = 128
 ```
 
 `prefill_chunk` controls how many prompt tokens are processed by each prefill
 specialization. It does not change the token-by-token streaming contract.
+The source manifest defaults to a context of 2048 tokens and at most 1024 new
+tokens; a consuming project can lower these values to fit its memory and
+latency budget.
 
 ## Image input
 

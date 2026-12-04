@@ -18,6 +18,7 @@ library itself.
 | `q6k` | `q6k` | GGML-style Q6_K, 256-value superblocks. |
 | `q8` | `q8` | Grouped 8-bit representation with graph decode. |
 | `kblock` | `kblock` | Facade over Q5_K/Q6_K layouts. |
+| `mxfp4` | `mxfp4` | OCP MXFP4 E2M1 values with one E8M0 scale per 32 values. |
 
 The umbrella `quantizations` manifest exports the same codecs as separate build
 packages; each codec directory also has its own standalone `synps.toml`.
@@ -53,3 +54,10 @@ it.
 This repository provides formats, not a universal recommendation that one
 format is fastest or most accurate on every model/device. Measure the finished
 artifact in the target application and hardware environment.
+
+The logical codec is defined once. Compatibility packages may then select or
+adapt its decode/consumer graph and provide target lowering or tuning for LLVM,
+Vulkan, CUDA, QNN, or another backend. Those target implementations belong to
+the codec/operation/lowering compatibility layers, not to conditionals in the
+MyeLiN Runtime. Consequently the same model port can select MXFP4 and a target
+compatibility package entirely from `synps.toml`.

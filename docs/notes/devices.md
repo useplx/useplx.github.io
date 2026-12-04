@@ -33,13 +33,18 @@ selection is not represented by a portable numeric index here.
 
 ## What the bundled Compiler can emit
 
-SYNaPSe always enables the LLVM CPU target and makes GPU targets explicit CMake
-options:
+SYNaPSe enables LLVM CPU and Vulkan/SPIR-V by default. CUDA, ROCm, and Metal
+are explicit CMake options:
 
 | Option | Default | Compiler effect |
 |---|---:|---|
 | `SYN_ENABLE_CUDA` | `OFF` | Build the IREE CUDA target backend. |
-| `SYN_ENABLE_VULKAN` | `OFF` | Build the IREE Vulkan SPIR-V target backend. |
+| `SYN_ENABLE_VULKAN` | `ON` | Build the IREE Vulkan SPIR-V target backend. |
+| `SYN_ENABLE_ROCM` | `OFF` | Build the IREE ROCm target backend. |
+| `SYN_ENABLE_METAL` | `OFF` | Build the IREE Metal/SPIR-V target backend. |
+
+WebGPU was prototyped but is excluded from the v1.0.0 compiler build; see the
+Compatibilities WebGPU work log for the prototype and remaining validation.
 
 The default build therefore supports:
 
@@ -56,13 +61,17 @@ that actually contains that IREE target backend.
 
 ## What MyeLiN Runtime can open
 
-MyeLiN Runtime always builds IREE's `local-task` and `local-sync` drivers.
-Optional build flags add runtime drivers:
+MyeLiN's native Runtime always builds IREE's `local-task` and `local-sync`
+drivers. Optional build flags add drivers:
 
 | Option | Default | Runtime effect |
 |---|---:|---|
 | `MLN_ENABLE_CUDA` | `OFF` | Build the IREE CUDA HAL driver. |
 | `MLN_ENABLE_VULKAN` | `OFF` | Build the IREE Vulkan HAL driver. |
+| `MLN_ENABLE_HIP` | `OFF` | Build the IREE HIP HAL driver. |
+| `MLN_ENABLE_METAL` | `OFF` | Build the IREE Metal HAL driver. |
+
+The browser WebGPU host/runtime prototype is not part of the v1.0.0 runtime.
 
 These options do not modify SYNaPSe's compiler binary.
 

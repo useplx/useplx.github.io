@@ -7,7 +7,7 @@ reusable dependencies use the same package format.
 
 ```toml
 [dependencies]
-codec = { path = "../Quantizations/F16" }
+codec = { path = "../../Quantizations/F16" }
 ```
 
 The path is relative to the declaring manifest.

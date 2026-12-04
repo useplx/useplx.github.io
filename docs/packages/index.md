@@ -8,8 +8,13 @@ optional packages built on top of it.
 ## Codec packages
 
 [Quantizations](quantizations.md) exports weight-storage codecs such as F32,
-F16, BF16, Int8, Q4K, Q5K, Q6K, Q8, and KBlock. Codecs are consumed by the
+F16, BF16, Int8, Q4K, Q5K, Q6K, Q8, KBlock, and MXFP4. Codecs are consumed by the
 Compiler to encode parameters and express graph-side decode.
+
+Target compatibility packages provide compiler-time operation compatibility,
+lowering, backend, or driver components. They do not by themselves guarantee
+that a compiler target or runtime driver was built or validated for a device.
+See [Compatibilities](compatibilities.md).
 
 ## Model packages
 

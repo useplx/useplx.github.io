@@ -53,11 +53,12 @@ qualified references use `package:export`.
 | `lifetime` | `any`, `immutable`, `invocation`, `session` | persistence model |
 | `update` | `none`, `whole`, `region` | update contract |
 | `format` | codec export | concrete representation |
-| `volatile` | boolean | allow clean host pages to be discarded after invocation |
+| `volatile` | boolean | legacy artifact fallback for allowing clean host pages to be discarded; runtime policy can override it |
 
 For persisted weights, `scope = "constant"`, `lifetime = "immutable"`, and
 `update = "none"` are inferred when omitted. Volatility affects host residency,
-not mutability or device residency.
+not mutability or device residency. New deployments should choose residency in
+`myelin.toml`, where it can be adjusted without rebuilding the `.mln`.
 
 ## Checkpoint formats vs. target storage
 

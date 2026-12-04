@@ -89,19 +89,24 @@ The optional `Runtime` argument is a path to `myelin.toml`:
 [runtime]
 memory = "8GiB"
 scheduler = "adaptive"
+variant_loading = "lazy"
+module_loading = "lazy"
+max_concurrency = 2
 variants = 8
 
 [backend.local]
 device = "local"
 ordinal = 0
 threads = 8
+# Or pin the local task topology instead of setting threads:
+# cpu_ids = [4, 5, 6, 7]
 ```
 
 Backend tables are opt-in: when configured, they define the enabled backend
 set. Each backend owns its fields. For example, `backend.local` accepts
-`threads`; CUDA and Vulkan device tables select `device` and `ordinal` but do
-not use that local thread-count setting. Backend names and available options
-depend on how MyeLiN was built.
+`threads` or `cpu_ids` (mutually exclusive); CUDA and Vulkan device tables
+select `device` and `ordinal` but do not use those local topology settings.
+Backend names and available options depend on how MyeLiN was built.
 
 ## API summary
 
@@ -115,6 +120,7 @@ depend on how MyeLiN was built.
 | `Session.stream(data, entrypoint=None)` | Yield output chunks; closing iteration cancels an in-flight invocation. |
 | `Session.buffers(entrypoint, inputs)` | Invoke with shaped `Buffer` inputs and receive output buffers. |
 | `Session.state(name, value)` / `Session.asset(name)` | Read or update session state and retrieve a packaged asset. |
+| `Session.save_state(path)` / `Session.restore_state(path)` | Persist or transactionally restore all named state with artifact and checksum validation. |
 | `Session.devices()` / `Session.routes()` | Inspect selected device routes and their invocation/latency counters. |
 | `Buffer.from_bytes(data, shape=...)` | Construct a shaped byte buffer; use `read`, `write`, and `close` to manage its contents. |
 

@@ -10,6 +10,7 @@ can keep their README focused on what that repository is.
 |---|---|
 | [SYNaPSe](https://github.com/useplx/SYNaPSe) | Project/package resolution, toolchains, compilation, and artifact build orchestration. |
 | [MyeLiN](https://github.com/useplx/MyeLiN) | C++ Graph, Orchestration, and Runtime contracts plus `.mln` execution. |
+| [Compatibilities](https://github.com/useplx/Compatibilities) | Optional target-specific graph compatibility, lowering, backend, and runtime-driver packages. |
 
 ```mermaid
 flowchart LR
@@ -18,29 +19,27 @@ flowchart LR
     artifact --> mln["MyeLiN Runtime"]
 ```
 
-## Ecosystem packages
-
-Packages add reusable model, codec, retrieval, or application components
-without becoming features of the PLeX core itself.
+## Reusable package repository
 
 | Repository | Role |
 |---|---|
 | [Quantizations](https://github.com/useplx/Quantizations) | Weight-storage codecs exported to the Compiler. |
-| [RAG](https://github.com/useplx/RAG) | Retrieval/embedding/vector-index building blocks. |
-| [Qwen3.5](https://github.com/useplx/Qwen3.5) | Qwen3.5-2B model-port package. |
-| [Yolo26](https://github.com/useplx/Yolo26) | Object-detection model package. |
 
-Composition happens through package manifests and the root project's
-`synps.toml`; package repositories do not define the core architecture.
+## Example projects and use cases
 
-## Example projects
+These repositories demonstrate PLeX in concrete applications and model ports.
+Some also publish reusable packages, documented in the [package catalog](../packages/index.md).
 
 | Repository | Role |
 |---|---|
+| [Qwen3.5](https://github.com/useplx/Qwen3.5) | Qwen3.5-2B multimodal model port and inference example. |
+| [RAG](https://github.com/useplx/RAG) | Retrieval, embedding, and vector-search example components. |
+| [Yolo26](https://github.com/useplx/Yolo26) | Object-detection model port and inference example. |
 | [LaTaupe](https://github.com/useplx/LaTaupe) | Desktop web application firewall combining a compiled XGBoost enforcement graph with asynchronous Qwen3.5 reports. |
 
-Examples are applications built with PLeX, not dependencies or extensions of
-the core. See the [LaTaupe walkthrough](../examples/lataupe.md).
+Composition happens through package manifests and the root project's
+`synps.toml`; examples do not define the core architecture. See the
+[LaTaupe walkthrough](../examples/lataupe.md).
 
 ## Documentation repository
 

@@ -44,7 +44,7 @@ device scheduler where the pinned IREE already provides the mechanism.
 | parameter load/read | available | implemented | Named PLeX weights lower through Flow to Stream parameter operations. |
 | parameter gather/scatter | available | correctly delegated | Pinned `PackConstants` selects `cmd.parameter.load` for independently reusable/unified-memory parameters and `cmd.parameter.gather` when static spans must be packed for discrete memory. It is not a tensor-ID-driven expert router. |
 | Resident/streamed policy | parameter mechanism available; residency semantics are PLeX-specific | implemented in this work | Keep loading independent from codec; use the official provider and Stream operations, with PLeX controlling mapped-page retention. |
-| Cached/prefetch policy | no generic LRU semantics in pinned provider | intentionally pending | Validate graph timepoint prefetch and add only the minimal missing cache policy; no custom async engine. |
+| Cached/prefetch policy | no generic LRU semantics in pinned provider | implemented at policy boundary | Streamed ranges support an optional OS paging hint; cached ranges use a bounded graph-scope LRU around the official provider. IREE still performs parameter loads and transfers. |
 | Encoding/physical layouts | available | partially used | Keep codec format logical; leave target layout to IREE where possible. |
 | LinalgExt attention | available | implemented | Continue using the official op. |
 | LinalgExt top-k/gather/scatter | available | partial | Prefer official operations in compiler lowering. |
@@ -162,10 +162,12 @@ explicitly legalizes it.
 - Device Replay capture remains disabled because the pinned recorder cannot
   capture the IO Parameters initialization path safely. Official replay tools
   may still be built for external streams.
-- Collectives, WebGPU, bare-metal and model importers are additive future
-  packages, not requirements of the Linux `.mln` runtime ABI.
-- `runtime.memory` is a per-variant admission budget based on IREE allocator
-  statistics. It is intentionally not described as global GPU utilization.
+- WebGPU experiments are excluded from v1.0.0 and summarized in the
+  Compatibilities work log. Collectives, bare-metal and model-import packages
+  remain separate additions.
+- `runtime.memory` is a per-variant admission threshold based on IREE allocator
+  statistics, not a process-wide reservation; it is rejected when statistics
+  are disabled. It is intentionally not described as global GPU utilization.
 
 ## Pinned revision differences
 

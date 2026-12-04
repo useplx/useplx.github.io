@@ -36,12 +36,13 @@ Public members used by package authors:
 | `parameters` | Parameter registry. |
 | `operations` | Operation registry. |
 | `path()` | Fully qualified path through the module tree. |
-| `graph(inputs)` | Uniform graph-plugin boundary for a root module. |
+| `forward(inputs)` | Required graph pass for a root module; the Compiler invokes this override. |
 | `apply(output, inputs, name)` | Applies a bound graph hook to an output. |
 
 A model may keep ergonomic `forward(...)` overloads internally. A graph package
-exports its root module, and the root adapts its public tensor signature through
-`graph(std::span<const Tensor>)` when required by the package boundary.
+exports its root module, and the root overrides
+`forward(std::span<const Tensor>)` to build and return the graph outputs. A root
+that does not implement this pass fails when the Compiler tries to compile it.
 
 ## Child modules and paths
 

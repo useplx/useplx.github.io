@@ -47,7 +47,7 @@ Use `synps init` when the directory already exists.
 Local dependency for development:
 
 ```bash
-synps add quantizations --path ../Quantizations
+synps add quantizations --path ../../Quantizations
 ```
 
 Git dependency:
