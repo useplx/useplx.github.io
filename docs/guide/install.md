@@ -103,10 +103,9 @@ Add `--run` to execute them when the MyeLiN binding and runtime are available.
 ## Runtime drivers are not compiler targets
 
 SYNaPSe's `SYN_ENABLE_*` options control **compiler targets**. MyeLiN's
-`MLN_ENABLE_*` options control **native runtime HAL drivers**; the browser host
-uses the separate `MLN_BUILD_WEB_HOST` option. A complete deployment needs a
-matching compiler target and runtime path. The package policy selects the
-target emitted in the artifact.
+`MLN_ENABLE_*` options control **native runtime HAL drivers**. A complete
+deployment needs a matching compiler target and runtime path. The package
+policy selects the target emitted in the artifact.
 
 ## Next
 
