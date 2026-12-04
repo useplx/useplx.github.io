@@ -136,8 +136,8 @@ Important details:
 - `[entrypoint].package` selects the package contract; `forward`, physical
   Wasm exports, and graph bindings are derived rather than repeated in the
   project manifest;
-- manifest dtype spellings are `f32`, `f16`, `i32`, `i16`, `i8`, `i4`, `u32`,
-  `u8`, `u4` — there is no `ui8`;
+- manifest dtype spellings include `f32`, `f16`, `bf16`, `c64`, `c128`,
+  `i32`, `i16`, `i8`, `i4`, `u64`, `u32`, `u8`, `u4` — there is no `ui8`;
 - the root policy must define a dtype;
 - the root policy must cover `constant` + `immutable` storage with a valid codec;
 - immutable schemes use `update = "none"`.

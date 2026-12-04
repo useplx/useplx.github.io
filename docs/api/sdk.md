@@ -75,11 +75,17 @@ properties of `Weight` itself.
 
 `Mln::DType` currently defines:
 
-`Float32` · `Float16` · `Int32` · `Int16` · `Int8` · `Int4` · `UInt32` ·
-`UInt8` · `UInt4`
+`Float32` · `Float16` · `BFloat16` · `Complex64` · `Complex128` · `Int32` ·
+`Int16` · `Int8` · `Int4` · `UInt64` · `UInt32` · `UInt8` · `UInt4`
 
-The manifest spellings are `f32`, `f16`, `i32`, `i16`, `i8`, `i4`, `u32`,
-`u8`, and `u4`.
+The manifest spellings include `f32`, `f16`, `bf16`, `c64`, `c128`, `i32`,
+`i16`, `i8`, `i4`, `u64`, `u32`, `u8`, and `u4`. `c64` maps to
+`complex<f32>` and `c128` to `complex<f64>` in the compiler. Support for
+individual complex operations and precisions depends on the selected IREE
+target backend. In the pinned IREE revision, c64 and c128 arithmetic compile
+for LLVM CPU and Vulkan/SPIR-V. c128 tensor fill patterns are unsupported by
+IREE Stream in the pinned revision and can hit an upstream compiler assertion;
+avoid c128 constants/fills in compiled graphs. PLeX does not patch IREE.
 
 ## Operations
 
